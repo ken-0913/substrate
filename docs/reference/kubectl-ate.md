@@ -86,6 +86,18 @@ kubectl ate get actors -A
 kubectl ate get actor <actor-name> --atespace <atespace> -o yaml
 kubectl ate get actor -f actor.yaml -o yaml
 
+# -f works on every `get` subcommand below except egress-policy and
+# access-policy. It reads only metadata.name and metadata.atespace from a
+# single YAML/JSON document (use -f - for stdin) and cannot be combined with
+# positional names, -A, or the worker filter flags. For atespace-scoped
+# resources, -a fills in an omitted metadata.atespace and must match a set one.
+kubectl ate get tag -f tag.yaml
+kubectl ate get external-volume -a <atespace> -f volume.yaml
+kubectl ate get atespace -f atespace.yaml
+kubectl ate get csi-driver -f csi-driver.yaml
+kubectl ate get external-volume-class -f volume-class.yaml
+kubectl ate get worker -f worker.yaml
+
 # List all physical workers or get specific workers by name
 kubectl ate get workers
 kubectl ate get worker <worker-name>

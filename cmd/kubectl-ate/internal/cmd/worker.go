@@ -229,7 +229,29 @@ func validateWorkerFlags(names []string, namespace, atespace, selector, sandboxC
 	return nil
 }
 
+// validateWorkerFilenameFlags rejects filter flags combined with -f/--filename:
+// the manifest names a single worker, so there is nothing left to filter.
+func validateWorkerFilenameFlags(filename, namespace, atespace, selector, sandboxClass string) error {
+	if filename == "" {
+		return nil
+	}
+	switch {
+	case namespace != "":
+		return usageErrorf("-n/--namespace cannot be used with -f/--filename")
+	case atespace != "":
+		return usageErrorf("-a/--atespace cannot be used with -f/--filename")
+	case selector != "":
+		return usageErrorf("-l/--selector cannot be used with -f/--filename")
+	case sandboxClass != "":
+		return usageErrorf("--sandbox-class cannot be used with -f/--filename")
+	}
+	return nil
+}
+
 func runGetWorkers(cmd *cobra.Command, args []string) error {
+	if err := validateWorkerFilenameFlags(getWorkerFilenameFlag, getWorkerNamespaceFlag, getWorkerAtespaceFlag, getWorkerSelectorFlag, getWorkerClassFlag); err != nil {
+		return err
+	}
 	names, err := resolveGlobalGetTarget(cmd.InOrStdin(), "worker", args, getWorkerFilenameFlag)
 	if err != nil {
 		return err

@@ -160,6 +160,35 @@ func TestResolveAtespaceScopedGetTarget(t *testing.T) {
 	}
 }
 
+func TestValidateWorkerFilenameFlags(t *testing.T) {
+	for _, tc := range []struct {
+		name                                              string
+		filename, namespace, atespace, selector, sbxClass string
+		wantErr                                           string
+	}{
+		{name: "no filename allows filters", namespace: "ns", atespace: "team-a", selector: "a=b", sbxClass: "gvisor"},
+		{name: "filename alone", filename: "worker.yaml"},
+		{name: "namespace", filename: "-", namespace: "ns", wantErr: "-n/--namespace cannot be used with -f/--filename"},
+		{name: "atespace", filename: "-", atespace: "team-a", wantErr: "-a/--atespace cannot be used with -f/--filename"},
+		{name: "selector", filename: "-", selector: "a=b", wantErr: "-l/--selector cannot be used with -f/--filename"},
+		{name: "sandbox class", filename: "-", sbxClass: "gvisor", wantErr: "--sandbox-class cannot be used with -f/--filename"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			err := validateWorkerFilenameFlags(tc.filename, tc.namespace, tc.atespace, tc.selector, tc.sbxClass)
+			if tc.wantErr == "" {
+				if err != nil {
+					t.Fatalf("unexpected error: %v", err)
+				}
+				return
+			}
+			var uerr *usageError
+			if err == nil || err.Error() != tc.wantErr || !errors.As(err, &uerr) {
+				t.Fatalf("error = %v, want usage error %q", err, tc.wantErr)
+			}
+		})
+	}
+}
+
 func TestResolveGlobalGetTarget(t *testing.T) {
 	for _, tc := range []struct {
 		name         string
